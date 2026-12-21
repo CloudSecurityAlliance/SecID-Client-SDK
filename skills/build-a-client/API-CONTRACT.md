@@ -280,7 +280,7 @@ Ten types, matching `GET /api/v1/types`:
 | `secid:advisory/mitre.org/cve#CVE-2021-44228` | CVE record page |
 | `secid:weakness/mitre.org/cwe#CWE-79` | CWE weakness page |
 | `secid:ttp/mitre.org/attack#T1059.003` | ATT&CK technique page |
-| `secid:control/nist.gov/csf@2.0#PR.AC-1` | NIST CSF control |
+| `secid:control/nist.gov/csf@2.0#PR.AA-01` | NIST CSF control |
 | `secid:advisory/CVE-2021-44228` | Cross-source search (all advisory sources) |
 | `secid:advisory` | List all advisory namespaces |
 | `secid:control/*` | List all control namespaces (wildcard) |
