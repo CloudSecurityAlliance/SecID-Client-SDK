@@ -175,13 +175,13 @@ Detect version-required: when `status` is `related` and the `data` contains vers
 
 ## Editions of a Document
 
-Some items are documents with several editions (NIST SP 800-53 Rev. 4 and Rev. 5). Their results also carry:
+Some items are documents with several editions (NIST SP 800-53 Rev. 4 and Rev. 5). Their results can also carry these fields, all optional:
 
 - **`version`**, **`version_status`**, **`release_date`** — which edition this is (`rev4`, `withdrawn`)
 - **`is_latest`** — whether it is the latest edition
 - **`versions_available`** — the editions the registry lists, newest first: `{secid, version, release_date?, status?, url}`
 
-The edition asked for comes first. When it is not the latest, the latest one follows with a lower weight, and `message` says so. Tell the user that a newer edition exists. An edition the registry does not know is answered as `related`, with the latest edition: check that it is the one needed. A status that starts with `draft` marks a draft, never a final publication.
+The edition asked for comes first. When it is not the latest (`is_latest` is false), the latest one follows with a lower weight and without its own `versions_available`. Tell the user that a newer edition exists. `message` says so too, except on `corrected`, so go by `is_latest`. An edition the registry does not know is answered as `related`, with the item without that version, usually its latest edition: check that it is the one needed. A status that starts with `draft` marks a draft, never a final publication.
 
 ## Query Depth
 
