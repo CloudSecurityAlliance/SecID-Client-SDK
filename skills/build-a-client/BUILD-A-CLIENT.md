@@ -60,9 +60,9 @@ Every response — success or failure — has the same shape:
 | `secid_query` | string | Yes | Exactly what the client sent, echoed back (decoded form) |
 | `status` | string | Yes | How the query was processed |
 | `results` | array | Yes | Zero or more result objects (may be empty) |
-| `message` | string | On `not_found`/`error` (and sometimes `corrected`/`related`) | Human/AI-readable guidance |
+| `message` | string | On `not_found`/`error` (and sometimes `found`/`corrected`/`related`) | Human/AI-readable guidance |
 
-**Tolerate unknown fields:** The server adds optional fields ahead of the SDK — such as top-level `filter` (`{country, total_before_filter}`) and `error_id`, or per-result `lang` and format metadata (`content_type`, `parsability`, `schema`, `parsing_instructions`, `auth`). Never use strict schema deserialization (`DisallowUnknownFields`, `additionalProperties: false`, etc.) that rejects responses with unrecognized keys.
+**Tolerate unknown fields:** The server adds optional fields ahead of the SDK — such as top-level `filter` (`{country, total_before_filter}`) and `error_id`, or per-result `lang`, edition fields (`version`, `is_latest`, ...) and format metadata (`content_type`, `parsability`, `schema`, `parsing_instructions`, `auth`). Never use strict schema deserialization (`DisallowUnknownFields`, `additionalProperties: false`, etc.) that rejects responses with unrecognized keys.
 
 ## Five Status Values
 
@@ -172,6 +172,16 @@ secid:control/nist.gov/csf@2.0
 ```
 
 Detect version-required: when `status` is `related` and the `data` contains version information, suggest adding `@version` to the query.
+
+## Editions of a Document
+
+Some items are documents with several editions (NIST SP 800-53 Rev. 4 and Rev. 5). Their results can also carry these fields, all optional:
+
+- **`version`**, **`version_status`**, **`release_date`** — which edition this is (`rev4`, `withdrawn`)
+- **`is_latest`** — whether it is the latest edition
+- **`versions_available`** — the editions the registry lists, newest first: `{secid, version, release_date?, status?, url}`
+
+The edition asked for comes first. When it is not the latest (`is_latest` is false), the latest one follows with a lower weight and without its own `versions_available`. Tell the user that a newer edition exists. `message` says so too, except on `corrected`, so go by `is_latest`. An edition the registry does not know is answered as `related`, with the item without that version, usually its latest edition: check that it is the one needed. A status that starts with `draft` marks a draft, never a final publication.
 
 ## Query Depth
 
